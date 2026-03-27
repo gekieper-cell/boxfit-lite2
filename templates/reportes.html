@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex justify-between items-center">
+    <h2 class="text-xl font-bold">Reportes de Cobranza</h2>
+    <a href="{{ url_for('exportar') }}" class="btn btn-success btn-sm"><i class="fas fa-file-excel"></i> Exportar</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+    <div class="bg-white p-3 rounded shadow text-center"><p class="text-gray-500 text-xs">Total Cobrado</p><p class="text-2xl font-bold text-green-600">${{ "%.0f"|format(total_cobrado) }}</p></div>
+    <div class="bg-white p-3 rounded shadow"><p class="text-gray-500 text-xs">Por Método de Pago</p>{% for m in cobranza_metodo %}<div class="flex justify-between"><span>{% if m.metodo_pago == 'efectivo' %}💵 Efectivo{% elif m.metodo_pago == 'transferencia' %}🏦 Transferencia{% else %}💳 Tarjeta{% endif %}</span><span>${{ "%.0f"|format(m.total) }}</span></div>{% endfor %}</div>
+    <div class="bg-white p-3 rounded shadow"><p class="text-gray-500 text-xs">Estado de Cuotas</p>{% for e in alumnos_estado %}<div class="flex justify-between"><span>{% if e[0] == 'al_dia' %}✅ Al día{% else %}⚠️ Deuda{% endif %}</span><span>{{ e[1] }} alumnos</span></div>{% endfor %}</div>
+</div>
+
+<div class="card"><div class="card-header">Cobranza por Día (últimos 30 días)</div><div class="card-body"><div class="space-y-1">{% for d in cobranza_dias[-7:] %}<div class="flex items-center gap-2"><span class="text-xs w-12">{{ d.fecha }}</span><div class="flex-1 bg-gray-200 rounded-full h-5"><div class="bg-green-500 h-full rounded-full" style="width: {% if cobranza_dias|map(attribute='total')|max > 0 %}{{ (d.total / cobranza_dias|map(attribute='total')|max * 100)|int }}{% else %}0{% endif %}%"></div></div><span class="text-sm w-16">${{ "%.0f"|format(d.total) }}</span></div>{% endfor %}</div></div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Historial de Pagos{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="text-xl font-bold">Historial de Pagos</h2>
+    <p class="text-gray-500">Alumno: {{ alumno.nombre }}</p>
+    <a href="{{ url_for('alumnos') }}" class="text-blue-600 text-sm">← Volver</a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="w-full">
+            <thead><th>Fecha</th><th>Monto</th><th>Descuento</th><th>Método</th><th>Período</th><th>Comprobante</th></thead>
+            <tbody>
+                {% for p in pagos %}
+                <tr><td class="text-sm">{{ p.fecha_pago.strftime('%d/%m/%Y') }}</td><td class="text-green-600">${{ "%.2f"|format(p.monto) }}</td><td>${{ "%.2f"|format(p.descuento) }}</td>
+                <td>{% if p.metodo_pago == 'efectivo' %}💵{% elif p.metodo_pago == 'transferencia' %}🏦{% else %}💳{% endif %}</td>
+                <td>{{ p.periodo_mes }}/{{ p.periodo_anio }}</td><td>{{ p.comprobante or '-' }}</td></tr>
+                {% endfor %}
+            </tbody>
+         </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Registrar Pago{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="text-xl font-bold">Registrar Pago</h2>
+    <p class="text-gray-500">Alumno: {{ alumno.nombre }}</p>
+</div>
+
+<div class="card max-w-md">
+    <div class="card-body">
+        <div class="bg-blue-50 p-3 rounded mb-4">
+            <p>Cuota mensual: <strong>${{ "%.2f"|format(alumno.valor_cuota) }}</strong></p>
+            <p>Vencimiento actual: {{ alumno.fecha_vencimiento.strftime('%d/%m/%Y') if alumno.fecha_vencimiento else 'No definido' }}</p>
+            <p class="text-green-600 text-sm mt-1">💡 Pago en efectivo: 5% de descuento</p>
+        </div>
+
+        <form method="POST" id="formPago">
+            <div class="mb-3"><label class="form-label">Monto</label><input type="number" name="monto" id="monto" value="{{ alumno.valor_cuota }}" step="0.01" required class="form-control" onchange="calcularTotal()"></div>
+            <div class="mb-3"><label class="form-label">Método de pago</label><select name="metodo_pago" id="metodo" class="form-control" onchange="toggleFechaTransferencia(); calcularTotal()"><option value="efectivo">💵 Efectivo (5% descuento)</option><option value="transferencia">🏦 Transferencia</option><option value="tarjeta">💳 Tarjeta</option></select></div>
+            <div class="mb-3" id="fechaDiv" style="display:none"><label class="form-label">Fecha de transferencia</label><input type="date" name="fecha_transferencia" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Comprobante (opcional)</label><input type="text" name="comprobante" class="form-control"></div>
+            
+            <div class="bg-gray-100 p-3 rounded mb-4">
+                <div class="flex justify-between"><span>Subtotal:</span><span>$<span id="subtotal">{{ alumno.valor_cuota }}</span></span></div>
+                <div class="flex justify-between text-green-600" id="descuentoRow"><span>Descuento (5%):</span><span>-$<span id="descuento">0</span></span></div>
+                <div class="flex justify-between font-bold pt-2 border-t mt-2"><span>TOTAL:</span><span>$<span id="total">{{ alumno.valor_cuota }}</span></span></div>
+            </div>
+            
+            <button type="submit" class="btn btn-success w-full">Registrar Pago</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleFechaTransferencia() {
+    document.getElementById('fechaDiv').style.display = document.getElementById('metodo').value === 'transferencia' ? 'block' : 'none';
+}
+function calcularTotal() {
+    let monto = parseFloat(document.getElementById('monto').value) || 0;
+    let descuento = document.getElementById('metodo').value === 'efectivo' ? monto * 0.05 : 0;
+    document.getElementById('subtotal').textContent = monto.toFixed(2);
+    document.getElementById('descuento').textContent = descuento.toFixed(2);
+    document.getElementById('total').textContent = (monto - descuento).toFixed(2);
+}
+toggleFechaTransferencia();
+calcularTotal();
+</script>
+{% endblock %}

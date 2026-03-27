@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Configuración{% endblock %}
+
+{% block content %}
+<div class="mb-4"><h2 class="text-xl font-bold">Configuración</h2></div>
+
+<div class="card max-w-md">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3"><label class="form-label">Nombre del Gimnasio</label><input type="text" name="nombre" value="{{ config.nombre }}" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Logo (emoji)</label><input type="text" name="logo" value="{{ config.logo }}" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Valor de Cuota Mensual ($)</label><input type="number" name="cuota" value="{{ config.cuota }}" step="0.01" class="form-control"></div>
+            <button type="submit" class="btn btn-primary w-full">Guardar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

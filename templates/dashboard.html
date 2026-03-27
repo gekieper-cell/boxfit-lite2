@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="text-xl font-bold">Dashboard</h2>
+    <p class="text-gray-500 text-sm">Bienvenido, {{ current_user.username }}</p>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+    <div class="bg-white p-3 rounded shadow text-center">
+        <p class="text-gray-500 text-xs">Total Alumnos</p>
+        <p class="text-2xl font-bold">{{ stats.total_alumnos }}</p>
+    </div>
+    <div class="bg-white p-3 rounded shadow text-center">
+        <p class="text-gray-500 text-xs">Deudores</p>
+        <p class="text-2xl font-bold text-red-600">{{ stats.alumnos_deuda }}</p>
+    </div>
+    <div class="bg-white p-3 rounded shadow text-center">
+        <p class="text-gray-500 text-xs">Cobranza del Mes</p>
+        <p class="text-2xl font-bold text-green-600">${{ "%.0f"|format(stats.cobranza_mes) }}</p>
+    </div>
+    <div class="bg-white p-3 rounded shadow text-center">
+        <p class="text-gray-500 text-xs">Próximos Vencen</p>
+        <p class="text-2xl font-bold text-orange-600">{{ stats.proximos_vencer }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="card">
+        <div class="card-header">Últimos Pagos</div>
+        <div class="card-body p-0">
+            <table class="w-full">
+                <thead><tr><th>Fecha</th><th>Alumno</th><th>Monto</th><th>Método</th></tr></thead>
+                <tbody>
+                    {% for p in stats.ultimos_pagos %}
+                    <tr><td class="text-sm">{{ p.fecha_pago.strftime('%d/%m') }}</td><td>{{ p.alumno.nombre }}</td><td class="text-green-600">${{ "%.0f"|format(p.monto) }}</td><td>{% if p.metodo_pago == 'efectivo' %}💵{% else %}🏦{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Alumnos con Deuda</div>
+        <div class="card-body p-0">
+            <table class="w-full">
+                <thead><tr><th>Nombre</th><th>Vencimiento</th><th>Cuota</th><th></th></tr></thead>
+                <tbody>
+                    {% for a in stats.deudores %}
+                    <tr><td>{{ a.nombre }}</td><td class="text-red-600">{{ a.fecha_vencimiento.strftime('%d/%m') if a.fecha_vencimiento else '-' }}</td><td>${{ "%.0f"|format(a.valor_cuota) }}</td><td><a href="{{ url_for('pagar', id=a.id) }}" class="text-green-600 text-sm">Pagar</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

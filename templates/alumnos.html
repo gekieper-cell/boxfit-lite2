@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Alumnos{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-bold">Alumnos</h2>
+    <a href="{{ url_for('nuevo_alumno') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo Alumno</a>
+</div>
+
+<div class="card">
+    <div class="overflow-x-auto p-0">
+        <table class="w-full">
+            <thead>
+                <th>Nombre</th><th>DNI</th><th>Teléfono</th><th>Cuota</th><th>Vence</th><th>Estado</th><th>Acciones</th>
+            </thead>
+            <tbody>
+                {% for a in alumnos %}
+                <tr>
+                    <td>{{ a.nombre }}</td>
+                    <td>{{ a.dni }}</td>
+                    <td>{% if a.telefono %}<a href="https://wa.me/{{ a.telefono }}" target="_blank" class="text-green-600"><i class="fab fa-whatsapp"></i> {{ a.telefono }}</a>{% else %}-{% endif %}</td>
+                    <td>${{ "%.0f"|format(a.valor_cuota) }}</td>
+                    <td>{% if a.fecha_vencimiento %}{{ a.fecha_vencimiento.strftime('%d/%m/%Y') }}{% else %}-{% endif %}</td>
+                    <td>{% if a.estado_cuota == 'al_dia' %}<span class="badge-success">Al día</span>{% else %}<span class="badge-danger">Deuda</span>{% endif %}</td>
+                    <td>
+                        <a href="{{ url_for('editar_alumno', id=a.id) }}" class="text-blue-600 mr-2"><i class="fas fa-edit"></i></a>
+                        <a href="{{ url_for('pagar', id=a.id) }}" class="text-green-600 mr-2"><i class="fas fa-money-bill"></i></a>
+                        <a href="{{ url_for('historial', id=a.id) }}" class="text-purple-600 mr-2"><i class="fas fa-history"></i></a>
+                        <a href="{{ url_for('eliminar_alumno', id=a.id) }}" class="text-red-600" onclick="return confirm('¿Eliminar?')"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Editar Alumno{% endblock %}
+
+{% block content %}
+<div class="mb-4"><h2 class="text-xl font-bold">Editar Alumno</h2></div>
+
+<div class="card max-w-lg">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3"><label class="form-label">Nombre *</label><input type="text" name="nombre" value="{{ alumno.nombre }}" required class="form-control"></div>
+            <div class="mb-3"><label class="form-label">DNI *</label><input type="text" name="dni" value="{{ alumno.dni }}" required class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Teléfono</label><input type="text" name="telefono" value="{{ alumno.telefono or '' }}" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Email</label><input type="email" name="email" value="{{ alumno.email or '' }}" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">Valor de cuota</label><input type="number" name="valor_cuota" value="{{ alumno.valor_cuota }}" step="0.01" class="form-control"></div>
+            <div class="mb-3"><label class="flex items-center gap-2"><input type="checkbox" name="activo" {% if alumno.activo %}checked{% endif %}> Alumno activo</label></div>
+            <div class="flex gap-2"><button type="submit" class="btn btn-primary">Actualizar</button><a href="{{ url_for('alumnos') }}" class="btn btn-outline">Cancelar</a></div>
+        </form>
+    </div>
+</div>
+{% endblock %}
